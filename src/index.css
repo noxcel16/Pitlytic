@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+/*
+ * Pitlytic design tokens. Components use these names (bg-canvas, text-ink-muted, border-line…),
+ * never hex values. A future theme only has to redefine the variables on :root.
+ * Default: a single dark theme. Accent is set at runtime from Settings (see services/theme.ts).
+ */
+:root {
+  color-scheme: dark;
+
+  --canvas: #0c0d10;          /* page background */
+  --surface: #14161b;         /* cards, sidebar */
+  --surface-raised: #1b1e25;  /* hover, inputs, nested blocks */
+  --line: #262a33;            /* standard dividers and borders */
+  --line-strong: #353a46;     /* focus-adjacent borders, active states */
+
+  --ink: #eceef2;             /* primary text */
+  --ink-muted: #9aa1ae;       /* secondary text, labels */
+  --ink-faint: #666d7b;       /* metadata, timestamps */
+
+  --accent-color: #7c8cff;    /* default accent; overridden by user choice */
+  --accent-fg: #0c0d10;       /* text on accent surfaces */
+  --accent-subtle: rgba(124, 140, 255, 0.14);
+
+  --positive: #6fcf97;
+  --caution: #e8b04a;
+  --danger: #ef6f6c;
+
+  /* Liquid glass: translucent surface, blurred backdrop, light top edge. Text stays on solid ink colours. */
+  --glass: rgba(26, 28, 35, 0.66);
+  --glass-strong: rgba(26, 28, 35, 0.86);
+  --glass-edge: rgba(255, 255, 255, 0.10);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --font-ui: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-serif: "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
+}
+
+@theme {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-accent: var(--accent-color);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-positive: var(--positive);
+  --color-caution: var(--caution);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    font-family: var(--font-ui);
+    background-color: var(--canvas);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--line-strong); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.glass-strong {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
