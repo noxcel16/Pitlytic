@@ -62,13 +62,14 @@ export default function App() {
     });
   }, []);
 
-  // Lock navigation to Stints cockpit if an active session is started
+  // Session lock: while a session runs, only the Sessions screen is reachable.
+  const navigate = (tab: NavTab) => {
+    if (data.activeStint && tab !== "stints") return;
+    setCurrentTab(tab);
+  };
   useEffect(() => {
-    if (data.activeStint && currentTab !== "stints") {
-      // If a stint is actively running, gently direct to the Cockpit
-      setCurrentTab("stints");
-    }
-  }, [data.activeStint]);
+    if (data.activeStint && currentTab !== "stints") setCurrentTab("stints");
+  }, [data.activeStint, currentTab]);
 
   // Handle active stint state updates
   const handleUpdateActiveStint = (updated: ActiveStint) => {
@@ -453,7 +454,7 @@ export default function App() {
       {/* Navigation Layer (Sidebar on Desktop, Topbar + Swipe Drawer on Mobile) */}
       <Navigation
         currentTab={currentTab}
-        onSelectTab={setCurrentTab}
+        onSelectTab={navigate}
         activeStint={data.activeStint}
         drawerOpen={drawerOpen}
         setDrawerOpen={setDrawerOpen}
@@ -466,7 +467,7 @@ export default function App() {
         {currentTab === "home" && (
           <Home
             data={data}
-            onNavigate={setCurrentTab}
+            onNavigate={navigate}
             onStartStintForTask={handleStartStintForTask}
             onOpenStintSetup={() => setIsStintSetupOpen(true)}
             onOpenRetrospective={() => setIsRetrospectiveOpen(true)}

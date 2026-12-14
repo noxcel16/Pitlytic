@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { X, FastForward, Play, Zap } from "lucide-react";
+import { gantrySchedule } from "../engine/gantry";
 
 interface StartGantryModalProps {
   isOpen: boolean;
@@ -75,39 +76,27 @@ export const StartGantryModal: React.FC<StartGantryModalProps> = ({
     hasTriggeredStart.current = false;
     setStatusMessage("ARMING STINT GANTRY");
 
-    // Sequence schedule: 1 red light every 500ms
-    const t1 = setTimeout(() => {
-      setLitCount(1);
-      playBeep(440, 0.08);
-      setStatusMessage("LIGHT 1 ON · ELIMINATING DISTRACTIONS");
-    }, 500);
-
-    const t2 = setTimeout(() => {
-      setLitCount(2);
-      playBeep(440, 0.08);
-      setStatusMessage("LIGHT 2 ON · TARGETING OBJECTIVE");
-    }, 1000);
-
-    const t3 = setTimeout(() => {
-      setLitCount(3);
-      playBeep(440, 0.08);
-      setStatusMessage("LIGHT 3 ON · TERMINAL READY");
-    }, 1500);
-
-    const t4 = setTimeout(() => {
-      setLitCount(4);
-      playBeep(440, 0.08);
-      setStatusMessage("LIGHT 4 ON · COGNITIVE ENGINES ENGAGED");
-    }, 2000);
+    // Real F1 timing (see engine/gantry.ts): one light per second, then a random 0.2–3.0 s hold.
+    const plan = gantrySchedule();
+    const lightMessages = [
+      "LIGHT 1 ON · ELIMINATING DISTRACTIONS",
+      "LIGHT 2 ON · TARGETING OBJECTIVE",
+      "LIGHT 3 ON · TERMINAL READY",
+      "LIGHT 4 ON · COGNITIVE ENGINES ENGAGED",
+    ];
+    const lightTimers = plan.lightTimes.slice(0, 4).map((at, i) =>
+      setTimeout(() => {
+        setLitCount(i + 1);
+        playBeep(440, 0.08);
+        setStatusMessage(lightMessages[i]);
+      }, at)
+    );
 
     const t5 = setTimeout(() => {
       setLitCount(5);
       playBeep(554, 0.10); // Higher tone for full lights
       setStatusMessage("ALL 5 RED LIGHTS ON · HOLD FOR LAUNCH...");
-    }, 2500);
-
-    // Authentic F1 randomized hold delay: 1000ms to 2200ms after 5th light
-    const randomHold = 1000 + Math.floor(Math.random() * 1200);
+    }, plan.lightTimes[4]);
 
     const tOut = setTimeout(() => {
       setLitCount(0);
@@ -123,8 +112,9 @@ export const StartGantryModal: React.FC<StartGantryModalProps> = ({
         }
       }, 700);
       timerRef.current.push(tStart);
-    }, 2500 + randomHold);
+    }, plan.lightsOutAt);
 
+    const t1 = lightTimers[0], t2 = lightTimers[1], t3 = lightTimers[2], t4 = lightTimers[3];
     timerRef.current.push(t1, t2, t3, t4, t5, tOut);
 
     return () => clearTimers();

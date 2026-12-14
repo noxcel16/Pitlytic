@@ -36,7 +36,7 @@ export const VersionTapTarget: React.FC<{ onUnlock: () => void }> = ({ onUnlock 
   };
   return (
     <button type="button" onClick={tap} className="text-[11px] font-mono text-ink-faint hover:text-ink-muted text-left">
-      Pitlytic 0.4.0{hint ? <span className="block font-sans text-ink-muted mt-1">{hint}</span> : null}
+      Pitlytic 0.4.1{hint ? <span className="block font-sans text-ink-muted mt-1">{hint}</span> : null}
     </button>
   );
 };
