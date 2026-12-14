@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { AppData, Subject, Settings as SettingsType, AccentColor, BackgroundStyle, UiDensity } from "../types";
+import { AppData, Subject, Settings as SettingsType, AccentColor, UiDensity } from "../types";
 import {
   BookOpen,
   Palette,
@@ -375,34 +375,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-xs font-medium text-ink block">
-                  Visual Background
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {[
-                    { id: "circuit", label: "Circuit Board (Default)", desc: "Solid white PCB circuit traces over background" },
-                    { id: "night_circuit", label: "White Technical Grid", desc: "Crisp white technical mesh grid lines" },
-                    { id: "telemetry", label: "Telemetry Matrix", desc: "White precision telemetry coordinate lines" },
-                    { id: "minimal", label: "Plain", desc: "Solid background, no patterns" },
-                  ].map((bg) => (
-                    <button
-                      key={bg.id}
-                      type="button"
-                      onClick={() => onUpdateSettings({ ...settings, backgroundStyle: bg.id as BackgroundStyle })}
-                      className={`p-3 rounded-lg border text-left transition-colors ${
-                        settings.backgroundStyle === bg.id
-                          ? "bg-white/15 text-white border-[var(--accent-color)]"
-                          : "border-white/10 bg-white/5 text-ink-muted hover:border-white/20"
-                      }`}
-                    >
-                      <p className="text-xs font-medium">{bg.label}</p>
-                      <p className="text-[11px] text-ink-muted mt-0.5">{bg.desc}</p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* 5-Red-Light Launch Sequence Toggle */}
               <div className="space-y-2 pt-3 border-t border-white/10">
                 <label className="text-xs font-medium text-ink-muted block">
@@ -413,7 +385,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     <div className="space-y-1">
                       <p className="text-xs font-semibold text-ink">5-Red-Light Starting Gantry</p>
                       <p className="text-[11px] text-ink-muted leading-relaxed">
-                        Triggers an authentic Formula 1 race start countdown before every stint to clear distractions and lock in focus.
+                        Five red lights come on one per second, then go out after a random 0.2 to 3.0 second hold, the same timing as an F1 start.
                       </p>
                     </div>
                     <button

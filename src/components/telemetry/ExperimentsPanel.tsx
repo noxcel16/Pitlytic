@@ -23,6 +23,8 @@ interface Props {
 
 export const ExperimentsPanel: React.FC<Props> = ({ experiments, stints, onSave }) => {
   const [creating, setCreating] = useState(false);
+  // Only drafts can be edited. Running or finished experiments keep their setup, so results stay honest.
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const today = todayKey();
   const [draft, setDraft] = useState({
@@ -33,6 +35,26 @@ export const ExperimentsPanel: React.FC<Props> = ({ experiments, stints, onSave 
     outcomes: ["focus_mean", "avg_session_min"] as ExperimentOutcomeId[],
   });
 
+  const startEdit = (exp: Experiment) => {
+    setEditingId(exp.id);
+    setCreating(true);
+    setError(null);
+    setDraft({
+      name: exp.name,
+      hypothesis: exp.hypothesis,
+      variable: exp.variable,
+      baselineStart: exp.baselineStart, baselineEnd: exp.baselineEnd,
+      trialStart: exp.trialStart, trialEnd: exp.trialEnd,
+      outcomes: exp.outcomes,
+    });
+  };
+
+  const closeForm = () => {
+    setCreating(false);
+    setEditingId(null);
+    setError(null);
+  };
+
   const create = (e: React.FormEvent) => {
     e.preventDefault();
     if (!draft.name.trim()) return setError("Give the experiment a name.");
@@ -40,22 +62,24 @@ export const ExperimentsPanel: React.FC<Props> = ({ experiments, stints, onSave 
     if (draft.outcomes.length === 0) return setError("Pick at least one outcome to measure.");
     const periodErr = experimentPeriodsValid(draft);
     if (periodErr) return setError(periodErr);
+    const existing = editingId ? experiments.find(x => x.id === editingId) : undefined;
+    if (editingId && (!existing || existing.status !== "draft")) return setError("Only draft experiments can be edited.");
     const exp: Experiment = {
-      id: `exp-${Date.now()}`,
+      ...(existing ?? {}),
+      id: existing ? existing.id : `exp-${Date.now()}`,
       name: draft.name.trim(),
       hypothesis: draft.hypothesis.trim(),
       variable: draft.variable,
       status: "draft",
-      createdAt: new Date().toISOString(),
+      createdAt: existing ? existing.createdAt : new Date().toISOString(),
       baselineStart: draft.baselineStart, baselineEnd: draft.baselineEnd,
       trialStart: draft.trialStart, trialEnd: draft.trialEnd,
       baselineFilter: {},
       trialFilter: draft.variable === "time_of_day" ? { periods: ["morning"] } : draft.variable === "breaks" ? { breaks: "some" } : {},
       outcomes: draft.outcomes,
-    };
+    } as Experiment;
     onSave(exp);
-    setCreating(false);
-    setError(null);
+    closeForm();
   };
 
   const setStatus = (exp: Experiment, status: Experiment["status"]) => {
@@ -74,7 +98,7 @@ export const ExperimentsPanel: React.FC<Props> = ({ experiments, stints, onSave 
           Compare two periods you chose in advance. Results are observations from your own records. They do not prove cause.
         </p>
         {!creating && (
-          <button onClick={() => setCreating(true)} className="px-3 py-1.5 bg-[var(--accent-color)] text-white rounded text-xs font-medium">New experiment</button>
+          <button onClick={() => { setEditingId(null); setCreating(true); }} className="px-3 py-1.5 bg-[var(--accent-color)] text-white rounded text-xs font-medium">New experiment</button>
         )}
       </div>
 
@@ -102,8 +126,8 @@ export const ExperimentsPanel: React.FC<Props> = ({ experiments, stints, onSave 
           </div>
           {error && <p className="text-red-400">{error}</p>}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => { setCreating(false); setError(null); }} className="px-3 py-1.5 text-ink-muted">Cancel</button>
-            <button type="submit" className="px-3 py-1.5 bg-[var(--accent-color)] text-white rounded">Create draft</button>
+            <button type="button" onClick={closeForm} className="px-3 py-1.5 text-ink-muted">Cancel</button>
+            <button type="submit" className="px-3 py-1.5 bg-[var(--accent-color)] text-white rounded">{editingId ? "Save changes" : "Create draft"}</button>
           </div>
         </form>
       )}
@@ -122,6 +146,7 @@ export const ExperimentsPanel: React.FC<Props> = ({ experiments, stints, onSave 
           <div className="text-ink-faint font-mono">Baseline {exp.baselineStart} → {exp.baselineEnd} · Trial {exp.trialStart} → {exp.trialEnd}</div>
 
           <div className="flex gap-2">
+            {exp.status === "draft" && <button onClick={() => startEdit(exp)} className="px-2.5 py-1 bg-surface-raised border border-line-strong rounded text-ink-muted">Edit</button>}
             {exp.status === "draft" && <button onClick={() => setStatus(exp, "running")} className="px-2.5 py-1 bg-surface-raised border border-line-strong rounded text-ink-muted">Start</button>}
             {exp.status === "running" && <button onClick={() => setStatus(exp, "completed")} className="px-2.5 py-1 bg-surface-raised border border-line-strong rounded text-ink-muted">Complete & analyse</button>}
             {exp.status === "completed" && <button onClick={() => refreshResult(exp)} className="px-2.5 py-1 bg-surface-raised border border-line-strong rounded text-ink-muted">Recalculate</button>}

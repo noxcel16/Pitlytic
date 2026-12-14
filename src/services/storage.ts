@@ -189,9 +189,20 @@ export function exportAppData(): string {
 
 export function importAppData(jsonStr: string): { success: boolean; error?: string; data?: AppData; report?: MigrationReport } {
   const parsed = tryParse(jsonStr);
-  if (parsed === undefined) return { success: false, error: "File is not valid JSON." };
+  if (parsed === undefined) {
+    return {
+      success: false,
+      error: "This file is not a Pitlytic backup. Backups are JSON files exported from Settings → Data & Storage. Check that you picked the right file, and that it was not edited by hand.",
+    };
+  }
   const result = migrateAppData(parsed);
-  if (!result.ok) return { success: false, error: (result as { ok: false; error: string }).error };
+  if (!result.ok) {
+    const reason = (result as { ok: false; error: string }).error;
+    return {
+      success: false,
+      error: `${reason} Nothing was imported and your current data is unchanged.`,
+    };
+  }
 
   // Safety net: keep what is currently stored before replacing it.
   const current = readRaw(activeKey());

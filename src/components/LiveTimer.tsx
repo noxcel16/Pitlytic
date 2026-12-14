@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { countdownState, milestoneKey } from "../engine/countdown";
+import { playAlarm } from "../services/alarm";
 import { ActiveStint, Subject, Task, Focus, Difficulty, AccomplishmentRating } from "../types";
 import {
   calculateActiveStintTimes,
@@ -32,6 +34,10 @@ export const LiveTimer: React.FC<LiveTimerProps> = ({
   onCancelStint,
 }) => {
   const [, setTick] = useState<number>(0);
+  const [alert, setAlert] = useState<string | null>(null);
+  // Milestones already handled. Seeded on mount, so a reload never re-fires an old alarm.
+  const [initialKey] = useState<string | null>(() => milestoneKey(activeStint));
+  const lastKey = useRef<string | null>(initialKey);
   const [showDebrief, setShowDebrief] = useState<boolean>(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState<boolean>(false);
 
@@ -46,9 +52,19 @@ export const LiveTimer: React.FC<LiveTimerProps> = ({
   useEffect(() => {
     const interval = setInterval(() => {
       setTick((t) => t + 1);
+      const key = milestoneKey(activeStint);
+      if (key && key !== lastKey.current) {
+        lastKey.current = key;
+        playAlarm();
+        if (key.startsWith("work:")) setAlert("Pomodoro done. Time for a 5-minute break.");
+        else if (key.startsWith("break:")) setAlert("Break over. Back to work.");
+        else if (key.startsWith("test-end:")) setAlert("Time is up. Put your pen down.");
+      }
     }, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [activeStint]);
+
+  const countdown = countdownState(activeStint);
 
   const times = calculateActiveStintTimes(activeStint);
 
@@ -215,6 +231,25 @@ export const LiveTimer: React.FC<LiveTimerProps> = ({
             />
           </div>
         </div>
+
+        {/* Pomodoro / practice-test countdown */}
+        {countdown.kind !== "none" && (
+          <div className="rounded border border-line bg-surface-raised p-3 space-y-1">
+            <p className="text-[11px] uppercase tracking-wide text-ink-faint">{countdown.label}</p>
+            <p className="font-mono text-2xl text-ink">
+              {formatTime(countdown.overMs > 0 ? countdown.overMs : countdown.remainingMs)}
+              {countdown.overMs > 0 && <span className="text-xs text-amber-400 ml-2">over</span>}
+            </p>
+          </div>
+        )}
+
+        {/* Alert from a milestone */}
+        {alert && (
+          <div role="alert" className="flex items-center justify-between gap-3 rounded border border-[var(--accent-color)] bg-surface-raised px-3 py-2 text-xs text-ink">
+            <span>{alert}</span>
+            <button type="button" onClick={() => setAlert(null)} className="text-ink-muted hover:text-ink">Dismiss</button>
+          </div>
+        )}
 
         {/* Primary Controls */}
         <div className="grid grid-cols-2 gap-3 pt-2">
