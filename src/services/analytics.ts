@@ -47,7 +47,9 @@ export function calculateTelemetrySummary(stints: NormStint[]): TelemetrySummary
   const totalStudyMinutes = sum(stints.map(s => s.activeMin));
   const totalPitMinutes = sum(stints.map(s => s.pauseMin));
   const focus = mean(stints.filter(s => s.focus !== null).map(s => s.focus as number));
-  const elapsed = totalStudyMinutes + totalPitMinutes;
+  // The study-share figure uses timed sessions only; past-logged pauses were not measured.
+  const elapsed = sum(stints.filter(s => s.source === "live").map(s => s.elapsedMin));
+  const liveStudy = sum(stints.filter(s => s.source === "live").map(s => s.activeMin));
   return {
     totalStudyMinutes,
     totalPitMinutes,
@@ -56,7 +58,7 @@ export function calculateTelemetrySummary(stints: NormStint[]): TelemetrySummary
     longestStintMinutes: Math.max(...stints.map(s => s.activeMin)),
     focusAverage: focus === null ? null : Math.round(((focus - 1) / 3) * 100),
     focusLabel: focus === null ? "Unrated" : focus >= 3.4 ? "Excellent" : focus >= 2.6 ? "Good" : focus >= 1.8 ? "Okay" : "Poor",
-    pitStopEfficiency: elapsed > 0 ? Math.round((totalStudyMinutes / elapsed) * 100) : null,
+    pitStopEfficiency: elapsed > 0 ? Math.round((liveStudy / elapsed) * 100) : null,
     hasEnoughData: stints.length >= 2,
   };
 }

@@ -59,7 +59,7 @@ export const Investigations: React.FC<{ data: AppData; stints: NormStint[]; even
           </select>
           <dl className="grid grid-cols-2 gap-2 text-xs">
             <Kv k="Active" v={formatMinutes(dna.activeMin)} />
-            <Kv k="Paused" v={`${dna.pauseMin} min`} />
+            <Kv k="Paused" v={formatMinutes(dna.pauseMin)} />
             <Kv k="Planned" v={dna.plannedMin === null ? "not recorded" : `${dna.plannedMin} min`} />
             <Kv k="Active − planned" v={dna.planDeltaMin === null ? "—" : `${dna.planDeltaMin > 0 ? "+" : ""}${dna.planDeltaMin} min`} />
             <Kv k="Focus" v={dna.stint.focus ? `${dna.stint.focus}/4` : "not rated"} />

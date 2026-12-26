@@ -1,5 +1,6 @@
 import type { DayPeriod, Experiment, ExperimentOutcomeId, ObservationFilter, TelemetryEvent, Task } from "../types";
 import type { NormStint } from "./normalise";
+import { pauseShare } from "./normalise";
 import type { DatePeriod } from "./time";
 import { addDays, diffDays, enumerateDays, lastNDays, localDateKey, monthKey, weekStartKey, isDateKey } from "./time";
 import {
@@ -29,6 +30,8 @@ export function summarisePeriod(stints: NormStint[], p: DatePeriod): PeriodSumma
   const days = diffDays(p.start, p.end) + 1;
   const activeMin = sum(xs.map(s => s.activeMin));
   const pauseMin = sum(xs.map(s => s.pauseMin));
+  const live = xs.filter(s => s.source === "live");
+  const liveElapsed = sum(live.map(s => s.elapsedMin));
   const elapsed = sum(xs.map(s => s.elapsedMin));
   const focus = xs.filter(s => s.focus !== null).map(s => s.focus as number);
   const acc = xs.filter(s => s.accomplishment !== null).map(s => s.accomplishment as number);
@@ -45,7 +48,7 @@ export function summarisePeriod(stints: NormStint[], p: DatePeriod): PeriodSumma
     accomplishment: mean(acc),
     difficulty: mean(diff),
     planAdherence: median(adherence),
-    pauseRatio: elapsed > 0 ? pauseMin / elapsed : null,
+    pauseRatio: liveElapsed > 0 ? sum(live.map(s => s.pauseMin)) / liveElapsed : null,
   };
 }
 
@@ -197,7 +200,7 @@ export function fingerprint(stints: NormStint[], p: DatePeriod): Fingerprint {
     sessions: byMonth[m].length,
     medianSessionMin: median(byMonth[m].map(s => s.activeMin)),
   }));
-  const pauses = xs.map(s => s.elapsedMin > 0 ? s.pauseMin / s.elapsedMin : null).filter((v): v is number => v !== null);
+  const pauses = xs.map(pauseShare).filter((v): v is number => v !== null);
   return {
     period: p,
     sampleSize: xs.length,
@@ -289,7 +292,7 @@ export function relationships(stints: NormStint[]): Relationship[] {
     note: "Correlation only. Longer sessions may simply be on easier material; this does not show that duration causes accomplishment.",
   });
 
-  const pr = spearman(stints.map(s => s.elapsedMin > 0 ? s.pauseMin / s.elapsedMin : null), stints.map(s => s.activeMin));
+  const pr = spearman(stints.map(pauseShare), stints.map(s => s.activeMin));
   out.push({
     id: "pause-ratio-vs-active",
     question: "Are sessions with more pauses shorter in active time?",
@@ -472,6 +475,8 @@ export function periodMatches(s: NormStint, f: ObservationFilter, p: DatePeriod)
   if (f.maxActiveMin !== undefined && s.activeMin > f.maxActiveMin) return false;
   if (f.periods && f.periods.length && !f.periods.includes(s.period)) return false;
   if (f.modes && f.modes.length && !f.modes.includes(s.mode)) return false;
+  // Breaks are only known for timed sessions.
+  if (f.breaks && s.source !== "live") return false;
   if (f.breaks === "none" && s.pauseMin > 0) return false;
   if (f.breaks === "some" && s.pauseMin === 0) return false;
   return true;
@@ -491,7 +496,7 @@ function outcomeValues(xs: NormStint[], o: ExperimentOutcomeId): number[] {
     case "accomplishment_mean": return xs.filter(s => s.accomplishment !== null).map(s => s.accomplishment as number);
     case "avg_session_min": return xs.map(s => s.activeMin);
     case "planning_accuracy": return xs.filter(s => s.plannedMin !== null).map(s => s.activeMin / (s.plannedMin as number));
-    case "pause_ratio": return xs.filter(s => s.elapsedMin > 0).map(s => s.pauseMin / s.elapsedMin);
+    case "pause_ratio": return xs.map(pauseShare).filter((v): v is number => v !== null);
   }
 }
 

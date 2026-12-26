@@ -80,6 +80,14 @@ function ratingOrNull(v: unknown, lo: number, hi: number): number | null {
  * Validation + normalisation layer (pipeline stages 2 and 3). Nothing is deleted from storage:
  * records that cannot be trusted are excluded from analytics and reported in `excluded`.
  */
+/**
+ * Share of a session spent paused, or null when pauses were not timed. Past-logged entries
+ * are left out: their pause field defaults to 0, so "no breaks" and "not filled in" look alike.
+ */
+export function pauseShare(s: { source: string; pauseMin: number; elapsedMin: number }): number | null {
+  return s.source === "live" && s.elapsedMin > 0 ? s.pauseMin / s.elapsedMin : null;
+}
+
 export function normaliseStints(stints: Stint[], subjects: Subject[]): NormalisedData {
   const subjectName = new Map(subjects.map(s => [s.id, s.name]));
   const seen = new Set<string>();

@@ -79,11 +79,11 @@ export const METRICS = {
     id: "pauseRatio",
     name: "Pause ratio",
     description: "Share of elapsed session time spent in pit stops.",
-    formula: "sum(pauseMin) / sum(elapsedMin)",
+    formula: "sum(pauseMin) / sum(elapsedMin), timed sessions only",
     unit: "ratio",
     range: "0–1",
     minData: "One stint with elapsed time.",
-    limitations: "Stints from retrospective logging have no pause timing and count as zero pause.",
+    limitations: "Past-logged sessions are left out, because their pauses were not timed.",
   },
 } satisfies Record<string, MetricDef>;
 

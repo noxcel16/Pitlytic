@@ -10,6 +10,7 @@
 - Browser tab title is "Pitlytic".
 - Settings heading simplified to "Preferences".
 - Profile axes explain what each measure means, how it is calculated and what it needs.
+- Pause ratios and break filters use timed sessions only. Past-logged entries are left out; total paused time still includes what you typed in.
 
 ### Timers
 - Pomodoro mode: a 25-minute work block, then a 5-minute break. Alarm at each milestone.

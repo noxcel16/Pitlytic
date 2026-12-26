@@ -70,7 +70,7 @@ export const Telemetry: React.FC<TelemetryProps> = ({ data, onOpenStintSetup, on
           <div className="flex flex-wrap gap-x-12 gap-y-4">
             <Figure value={fmtH(summary.totalStudyMinutes)} label={`active study · ${summary.totalStints} sessions`} />
             <Figure value={formatMinutesShort(summary.averageStintMinutes)} label={summary.longestStintMinutes === null ? "average session" : `average session · longest ${formatMinutesShort(summary.longestStintMinutes)}`} />
-            <Figure value={`${summary.totalPitMinutes}m`} label={summary.pitStopEfficiency === null ? "paused" : `paused · ${summary.pitStopEfficiency}% of elapsed was study`} />
+            <Figure value={formatMinutesShort(summary.totalPitMinutes)} label={summary.pitStopEfficiency === null ? "paused" : `paused · ${summary.pitStopEfficiency}% of timed sessions was study`} />
             <Figure value={summary.focusAverage === null ? "—" : `${summary.focusAverage}`} label={`focus · ${summary.focusLabel.toLowerCase()}`} />
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
