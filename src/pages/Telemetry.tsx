@@ -7,6 +7,7 @@ import { normaliseAppData } from "../engine/normalise";
 import { fiveAxes } from "../engine/metrics";
 import { Investigations } from "../components/telemetry/Investigations";
 import { ExperimentsPanel } from "../components/telemetry/ExperimentsPanel";
+import { formatMinutesShort } from "../services/format";
 
 type Section = "overview" | "investigations" | "experiments";
 
@@ -68,7 +69,7 @@ export const Telemetry: React.FC<TelemetryProps> = ({ data, onOpenStintSetup, on
         <div className="space-y-12">
           <div className="flex flex-wrap gap-x-12 gap-y-4">
             <Figure value={fmtH(summary.totalStudyMinutes)} label={`active study · ${summary.totalStints} sessions`} />
-            <Figure value={summary.averageStintMinutes === null ? "—" : `${summary.averageStintMinutes}m`} label={summary.longestStintMinutes === null ? "average session" : `average session · longest ${summary.longestStintMinutes}m`} />
+            <Figure value={formatMinutesShort(summary.averageStintMinutes)} label={summary.longestStintMinutes === null ? "average session" : `average session · longest ${formatMinutesShort(summary.longestStintMinutes)}`} />
             <Figure value={`${summary.totalPitMinutes}m`} label={summary.pitStopEfficiency === null ? "paused" : `paused · ${summary.pitStopEfficiency}% of elapsed was study`} />
             <Figure value={summary.focusAverage === null ? "—" : `${summary.focusAverage}`} label={`focus · ${summary.focusLabel.toLowerCase()}`} />
           </div>

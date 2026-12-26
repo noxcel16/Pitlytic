@@ -60,9 +60,14 @@ describe("state transitions", () => {
     const r = resumeStint(base(), 5 * MIN);
     expect(r.ok).toBe(false);
   });
-  it("finalize records at least 1 minute", () => {
+  it("finalize keeps sub-minute sessions at their real length", () => {
     const f = finalizeStint(base(), 10_000);
-    expect(f.studyMinutes).toBe(1);
+    expect(f.studyMinutes).toBeCloseTo(10 / 60, 5);
+  });
+  it("finalize keeps seconds, not whole minutes", () => {
+    // 2 min 30 s of study
+    const f = finalizeStint(base(), 150_000);
+    expect(f.studyMinutes).toBeCloseTo(2.5, 5);
   });
   it("finalize separates study and pit minutes", () => {
     const f = finalizeStint(base({ accumulatedPitMs: 10 * MIN }), 40 * MIN);

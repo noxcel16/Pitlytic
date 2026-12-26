@@ -9,6 +9,13 @@ import { calculateActiveStintTimes } from "./lifecycle";
 export const POMODORO_WORK_MS = 25 * 60_000;
 export const POMODORO_BREAK_MS = 5 * 60_000;
 
+/** Work and break lengths for a pomodoro stint, falling back to 25 and 5 minutes. */
+export function pomodoroDurations(active: ActiveStint): { workMs: number; breakMs: number } {
+  const work = active.workMinutes && active.workMinutes > 0 ? active.workMinutes : 25;
+  const brk = active.breakMinutes && active.breakMinutes > 0 ? active.breakMinutes : 5;
+  return { workMs: work * 60_000, breakMs: brk * 60_000 };
+}
+
 export interface CountdownState {
   /** "none" for focus mode, which has no countdown. */
   kind: "none" | "pomodoro" | "practice-test";
@@ -28,13 +35,14 @@ export function milestoneKey(active: ActiveStint, now: number = Date.now()): str
   const t = calculateActiveStintTimes(active, now);
 
   if (active.mode === "pomodoro") {
+    const { workMs, breakMs } = pomodoroDurations(active);
     if (t.isInPit && active.pitStartedAt) {
       const pitStart = new Date(active.pitStartedAt).getTime();
       const pitMs = Math.max(0, now - pitStart);
-      if (pitMs >= POMODORO_BREAK_MS) return `break:${active.pitStartedAt}`;
+      if (pitMs >= breakMs) return `break:${active.pitStartedAt}`;
       return null;
     }
-    const blocks = Math.floor(t.elapsedStudyMs / POMODORO_WORK_MS);
+    const blocks = Math.floor(t.elapsedStudyMs / workMs);
     return blocks >= 1 ? `work:${blocks}` : null;
   }
 
@@ -50,21 +58,22 @@ export function countdownState(active: ActiveStint, now: number = Date.now()): C
   const t = calculateActiveStintTimes(active, now);
 
   if (active.mode === "pomodoro") {
+    const { workMs, breakMs } = pomodoroDurations(active);
     if (t.isInPit && active.pitStartedAt) {
       const pitMs = Math.max(0, now - new Date(active.pitStartedAt).getTime());
       return {
         kind: "pomodoro",
         label: "Break",
-        remainingMs: Math.max(0, POMODORO_BREAK_MS - pitMs),
+        remainingMs: Math.max(0, breakMs - pitMs),
         overMs: 0,
       };
     }
-    const block = Math.floor(t.elapsedStudyMs / POMODORO_WORK_MS) + 1;
-    const intoBlock = t.elapsedStudyMs % POMODORO_WORK_MS;
+    const block = Math.floor(t.elapsedStudyMs / workMs) + 1;
+    const intoBlock = t.elapsedStudyMs % workMs;
     return {
       kind: "pomodoro",
       label: `Work block ${block}`,
-      remainingMs: POMODORO_WORK_MS - intoBlock,
+      remainingMs: workMs - intoBlock,
       overMs: 0,
     };
   }

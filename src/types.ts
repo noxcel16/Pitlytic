@@ -69,6 +69,10 @@ export interface ActiveStint {
   source: "live";
   startedAt: string; // ISO string
   plannedMinutes?: number;
+  /** Pomodoro only: work block length in minutes (default 25). */
+  workMinutes?: number;
+  /** Pomodoro only: break length in minutes (default 5). */
+  breakMinutes?: number;
   pitStartedAt?: string; // ISO string if currently in pit stop
   accumulatedPitMs: number; // accumulated pit pause in ms
   label?: string;

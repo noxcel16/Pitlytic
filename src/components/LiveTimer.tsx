@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { countdownState, milestoneKey } from "../engine/countdown";
+import { toMinutes } from "../engine/lifecycle";
 import { playAlarm } from "../services/alarm";
 import { ActiveStint, Subject, Task, Focus, Difficulty, AccomplishmentRating } from "../types";
 import {
@@ -121,8 +122,8 @@ export const LiveTimer: React.FC<LiveTimerProps> = ({
     e.preventDefault();
 
     const currentTimes = calculateActiveStintTimes(activeStint);
-    const totalStudyMins = Math.max(1, Math.round(currentTimes.elapsedStudyMs / (1000 * 60)));
-    const totalPitMins = Math.round(currentTimes.elapsedPitMs / (1000 * 60));
+    const totalStudyMins = toMinutes(currentTimes.elapsedStudyMs);
+    const totalPitMins = toMinutes(currentTimes.elapsedPitMs);
 
     onCompleteStint(
       {
@@ -346,13 +347,13 @@ export const LiveTimer: React.FC<LiveTimerProps> = ({
                 <div>
                   <span className="text-xs text-ink-faint block">Study Time</span>
                   <span className="text-lg font-semibold text-ink">
-                    {Math.max(1, Math.round(times.elapsedStudyMs / (1000 * 60)))} min
+                    {formatTime(times.elapsedStudyMs)}
                   </span>
                 </div>
                 <div>
                   <span className="text-xs text-ink-faint block">Pit Stop Time</span>
                   <span className="text-lg font-semibold text-ink-muted">
-                    {Math.round(times.elapsedPitMs / (1000 * 60))} min
+                    {formatTime(times.elapsedPitMs)}
                   </span>
                 </div>
               </div>

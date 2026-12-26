@@ -52,7 +52,7 @@ export function calculateTelemetrySummary(stints: NormStint[]): TelemetrySummary
     totalStudyMinutes,
     totalPitMinutes,
     totalStints: stints.length,
-    averageStintMinutes: Math.round(totalStudyMinutes / stints.length),
+    averageStintMinutes: Math.round((totalStudyMinutes / stints.length) * 100) / 100,
     longestStintMinutes: Math.max(...stints.map(s => s.activeMin)),
     focusAverage: focus === null ? null : Math.round(((focus - 1) / 3) * 100),
     focusLabel: focus === null ? "Unrated" : focus >= 3.4 ? "Excellent" : focus >= 2.6 ? "Good" : focus >= 1.8 ? "Okay" : "Poor",

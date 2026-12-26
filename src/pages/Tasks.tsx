@@ -1,4 +1,5 @@
 import { localDateKey } from "../engine/time";
+import { formatMinutesShort } from "../services/format";
 import React, { useState } from "react";
 import { Subject, Task, Priority } from "../types";
 import {
@@ -270,7 +271,7 @@ export const Tasks: React.FC<TasksProps> = ({
                         {task.estimatedMinutes}m est
                       </span>
                       {task.actualMinutes > 0 && (
-                        <span>· {task.actualMinutes}m studied</span>
+                        <span>· {formatMinutesShort(task.actualMinutes)} studied</span>
                       )}
                     </div>
                   </div>

@@ -13,6 +13,8 @@ interface StintSetupProps {
     taskId?: string;
     mode: StintMode;
     plannedMinutes: number;
+    workMinutes?: number;
+    breakMinutes?: number;
     label?: string;
   }) => void;
   onStart?: (params: {
@@ -20,6 +22,8 @@ interface StintSetupProps {
     taskId?: string;
     mode: StintMode;
     plannedMinutes?: number;
+    workMinutes?: number;
+    breakMinutes?: number;
     label?: string;
   }) => void;
   onClose: () => void;
@@ -53,6 +57,8 @@ export const StintSetup: React.FC<StintSetupProps> = ({
   const [customMinutes, setCustomMinutes] = useState<string>(effectiveDuration.toString());
   const [isCustom, setIsCustom] = useState<boolean>(false);
   const [label, setLabel] = useState("");
+  const [workMinutes, setWorkMinutes] = useState<string>("25");
+  const [breakMinutes, setBreakMinutes] = useState<string>("5");
 
   const handleTaskChange = (selectedTaskId: string) => {
     setTaskId(selectedTaskId);
@@ -73,14 +79,19 @@ export const StintSetup: React.FC<StintSetupProps> = ({
     if (!subjectId) return;
 
     const finalPlanned = isCustom
-      ? Math.max(5, parseInt(customMinutes, 10) || 45)
+      ? Math.max(1, parseInt(customMinutes, 10) || 45)
       : plannedMinutes;
+    const work = Math.max(1, parseInt(workMinutes, 10) || 25);
+    const brk = Math.max(1, parseInt(breakMinutes, 10) || 5);
 
     const payload = {
       subjectId,
       taskId: taskId || undefined,
       mode,
-      plannedMinutes: finalPlanned,
+      // Pomodoro is driven by its work/break lengths; the planned total is the whole run.
+      plannedMinutes: mode === "pomodoro" ? work + brk : finalPlanned,
+      workMinutes: mode === "pomodoro" ? work : undefined,
+      breakMinutes: mode === "pomodoro" ? brk : undefined,
       label: label.trim() || undefined,
     };
 
@@ -184,8 +195,23 @@ export const StintSetup: React.FC<StintSetupProps> = ({
             </select>
           </div>
 
+          {mode === "pomodoro" && (
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label htmlFor="pomo-work" className="text-xs font-medium text-ink-muted block">Work block (min)</label>
+                <input id="pomo-work" type="number" min="1" step="1" value={workMinutes} onChange={(e) => setWorkMinutes(e.target.value)}
+                  className="w-full bg-surface-raised border border-line rounded px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-[var(--accent-color)]" />
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="pomo-break" className="text-xs font-medium text-ink-muted block">Break (min)</label>
+                <input id="pomo-break" type="number" min="1" step="1" value={breakMinutes} onChange={(e) => setBreakMinutes(e.target.value)}
+                  className="w-full bg-surface-raised border border-line rounded px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-[var(--accent-color)]" />
+              </div>
+            </div>
+          )}
+
           {/* Target Duration */}
-          <div className="space-y-1.5">
+          {mode !== "pomodoro" && <div className="space-y-1.5">
             <label className="text-xs font-medium text-ink-muted block">
               Target Duration
             </label>
@@ -236,7 +262,7 @@ export const StintSetup: React.FC<StintSetupProps> = ({
               />
               <span className="text-xs text-ink-faint">minutes</span>
             </div>
-          </div>
+          </div>}
 
           {/* Note */}
           <div className="space-y-1">

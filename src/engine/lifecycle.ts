@@ -84,11 +84,17 @@ export interface FinalTimes {
 }
 
 /** Final numbers for a completed stint. A stint that ran for under a minute is recorded as 1 minute. */
+/** Milliseconds to minutes, rounded to the nearest second (4 decimal places of a minute). */
+export function toMinutes(ms: number): number {
+  return Math.round(Math.max(0, ms) / 1000) / 60;
+}
+
 export function finalizeStint(active: ActiveStint, now: number = Date.now()): FinalTimes {
   const t = calculateActiveStintTimes(active, now);
+  // Keep the exact elapsed time (to the second), not whole minutes.
   return {
-    studyMinutes: Math.max(1, Math.round(t.elapsedStudyMs / 60_000)),
-    pitStopMinutes: Math.round(t.elapsedPitMs / 60_000),
+    studyMinutes: toMinutes(t.elapsedStudyMs),
+    pitStopMinutes: toMinutes(t.elapsedPitMs),
     endedAt: new Date(now).toISOString(),
   };
 }

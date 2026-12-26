@@ -63,3 +63,27 @@ describe("focus", () => {
     expect(milestoneKey(base({}), at(300))).toBeNull();
   });
 });
+
+describe("custom pomodoro durations", () => {
+  it("uses the configured work and break lengths", () => {
+    const s = base({ mode: "pomodoro", workMinutes: 50, breakMinutes: 10 });
+    expect(countdownState(s, at(10)).remainingMs).toBe(40 * 60_000);
+    expect(milestoneKey(s, at(49))).toBeNull();
+    expect(milestoneKey(s, at(50))).toBe("work:1");
+    const paused = { ...s, pitStartedAt: new Date(at(50)).toISOString() };
+    expect(milestoneKey(paused, at(59))).toBeNull();
+    expect(milestoneKey(paused, at(60))).toBe(`break:${paused.pitStartedAt}`);
+  });
+  it("falls back to 25 and 5 when not set", () => {
+    const s = base({ mode: "pomodoro" });
+    expect(milestoneKey(s, at(25))).toBe("work:1");
+  });
+});
+
+describe("short practice tests", () => {
+  it("supports a 1-minute practice test", () => {
+    const s = base({ mode: "practice-test", plannedMinutes: 1 });
+    expect(milestoneKey(s, at(0.5))).toBeNull();
+    expect(milestoneKey(s, at(1))).toBe("test-end:s1");
+  });
+});

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { AppData } from "../types";
 import { LiveTimer } from "../components/LiveTimer";
 import { Play, History, Trash2, Clock } from "lucide-react";
+import { formatMinutes } from "../services/format";
 
 interface StintsProps {
   data: AppData;
@@ -203,7 +204,7 @@ export const Stints: React.FC<StintsProps> = ({
                   <div className="flex items-center gap-4 self-end sm:self-center shrink-0">
                     <div className="text-right">
                       <div className="text-sm font-semibold text-ink">
-                        {stint.studyMinutes} min
+                        {formatMinutes(stint.studyMinutes)}
                       </div>
                       <div className="text-xs text-ink-faint">
                         {stint.pitStopMinutes > 0 && (
@@ -238,7 +239,7 @@ export const Stints: React.FC<StintsProps> = ({
               Delete Study Session?
             </h3>
             <p className="text-xs text-ink-muted leading-relaxed">
-              Delete this {stintToDelete.studyMinutes}m study session from history? This action cannot be undone.
+              Delete this {formatMinutes(stintToDelete.studyMinutes)} study session from history? This action cannot be undone.
             </p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button

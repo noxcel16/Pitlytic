@@ -2,6 +2,15 @@
 
 ## 0.4.1
 
+### Fixes from testing
+- Pomodoro work and break lengths are now set per session (defaults 25 and 5). The custom values are used by the timer and the alarm.
+- Practice tests can be as short as 1 minute.
+- Stint time is recorded exactly, to the second, instead of rounding up to a full minute. Sessions shorter than a minute keep their real length. Displays show seconds where they matter.
+- The start card shows the session name, subject and mode, instead of generic labels.
+- Browser tab title is "Pitlytic".
+- Settings heading simplified to "Preferences".
+- Profile axes explain what each measure means, how it is calculated and what it needs.
+
 ### Timers
 - Pomodoro mode: a 25-minute work block, then a 5-minute break. Alarm at each milestone.
 - Practice test: a countdown to your planned time. Alarm when time is up, then overtime is shown.

@@ -94,6 +94,8 @@ export default function App() {
     taskId?: string;
     mode: any;
     plannedMinutes: number;
+    workMinutes?: number;
+    breakMinutes?: number;
     label?: string;
   }) => {
     const newActiveStint: ActiveStint = {
@@ -103,6 +105,8 @@ export default function App() {
       mode: stintConfig.mode,
       source: "live",
       plannedMinutes: stintConfig.plannedMinutes,
+      workMinutes: stintConfig.workMinutes,
+      breakMinutes: stintConfig.breakMinutes,
       startedAt: new Date().toISOString(),
       label: stintConfig.label,
       accumulatedPitMs: 0,
@@ -570,7 +574,7 @@ export default function App() {
         />
       )}
 
-      {/* 4. Formula 1 5-Red-Light Launch Gantry Modal */}
+      {/* 4. Five-light start gantry (timing matches an F1 start) */}
       {isGantryOpen && (
         <StartGantryModal
           isOpen={isGantryOpen}
@@ -578,7 +582,7 @@ export default function App() {
             (pendingStintConfig?.taskId &&
               data.tasks.find((t) => t.id === pendingStintConfig.taskId)?.title) ||
             pendingStintConfig?.label ||
-            "Focus Study Stint"
+            undefined
           }
           subjectName={
             pendingStintConfig?.subjectId
@@ -592,6 +596,8 @@ export default function App() {
           }
           mode={pendingStintConfig?.mode || "focus"}
           plannedMinutes={pendingStintConfig?.plannedMinutes || 45}
+          workMinutes={pendingStintConfig?.workMinutes}
+          breakMinutes={pendingStintConfig?.breakMinutes}
           onStart={() => {
             if (pendingStintConfig) {
               executeStartLiveStint(pendingStintConfig);

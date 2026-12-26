@@ -130,7 +130,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           <div className="flex items-center gap-2 mb-1.5">
             <span className="w-2 h-2 rounded-full bg-[var(--accent-color)]" />
             <span className="text-[11px] font-mono uppercase tracking-wider text-ink-muted font-semibold">
-              Workstation System Configuration
+              Preferences
             </span>
           </div>
           <h1 className="text-2xl font-semibold text-white tracking-tight">

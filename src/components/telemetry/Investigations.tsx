@@ -4,6 +4,7 @@ import type { NormStint } from "../../engine/normalise";
 import { lastNDays, addDays, todayKey, type DatePeriod } from "../../engine/time";
 import { beforeAfter, detectAnomalies, fingerprint, journey, relationships, sessionDNA, timeLeakage } from "../../engine/investigations";
 import { METRICS } from "../../engine/metrics";
+import { formatMinutes } from "../../services/format";
 
 const fmt = (v: number | null | undefined, digits = 1, suffix = "") => (v === null || v === undefined ? "—" : `${v.toFixed(digits)}${suffix}`);
 const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(0)}%`);
@@ -53,11 +54,11 @@ export const Investigations: React.FC<{ data: AppData; stints: NormStint[]; even
             className="w-full bg-surface-raised border border-line rounded px-2 py-1.5 text-xs text-ink"
           >
             {[...stints].reverse().slice(0, 50).map(s => (
-              <option key={s.id} value={s.id}>{s.localDate} · {s.subjectName} · {s.activeMin} min</option>
+              <option key={s.id} value={s.id}>{s.localDate} · {s.subjectName} · {formatMinutes(s.activeMin)}</option>
             ))}
           </select>
           <dl className="grid grid-cols-2 gap-2 text-xs">
-            <Kv k="Active" v={`${dna.activeMin} min`} />
+            <Kv k="Active" v={formatMinutes(dna.activeMin)} />
             <Kv k="Paused" v={`${dna.pauseMin} min`} />
             <Kv k="Planned" v={dna.plannedMin === null ? "not recorded" : `${dna.plannedMin} min`} />
             <Kv k="Active − planned" v={dna.planDeltaMin === null ? "—" : `${dna.planDeltaMin > 0 ? "+" : ""}${dna.planDeltaMin} min`} />
@@ -181,7 +182,7 @@ export const Investigations: React.FC<{ data: AppData; stints: NormStint[]; even
             {weeks.map(w => (
               <tr key={w.key} className="border-t border-line">
                 <td className="py-1 text-ink-muted font-mono">wk {w.key}</td>
-                <td className="py-1 text-right font-mono text-ink">{w.activeMin} min</td>
+                <td className="py-1 text-right font-mono text-ink">{formatMinutes(w.activeMin)}</td>
                 <td className="py-1 text-right font-mono text-ink-faint">{w.sessions} s</td>
                 <td className="py-1 text-right font-mono text-ink-faint">{fmt(w.avgSessionMin, 0, " avg")}</td>
               </tr>

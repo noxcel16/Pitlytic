@@ -9,8 +9,24 @@ interface StartGantryModalProps {
   subjectColor?: string;
   mode?: string;
   plannedMinutes?: number;
+  workMinutes?: number;
+  breakMinutes?: number;
   onStart: () => void;
   onCancel: () => void;
+}
+
+const MODE_NAMES: Record<string, string> = {
+  focus: "Focus",
+  pomodoro: "Pomodoro",
+  "practice-test": "Practice test",
+};
+
+/** A plain summary, e.g. "Pomodoro · 25 min work / 5 min break" or "Practice test · 1 min". */
+export function describeSession(mode: string, plannedMinutes: number, workMinutes?: number, breakMinutes?: number): string {
+  const name = MODE_NAMES[mode] || "Focus";
+  if (mode === "pomodoro") return `${name} · ${workMinutes ?? 25} min work / ${breakMinutes ?? 5} min break`;
+  if (mode === "practice-test") return `${name} · ${plannedMinutes} min`;
+  return `${name} · planned ${plannedMinutes} min`;
 }
 
 export const StartGantryModal: React.FC<StartGantryModalProps> = ({
@@ -20,9 +36,12 @@ export const StartGantryModal: React.FC<StartGantryModalProps> = ({
   subjectColor,
   mode = "focus",
   plannedMinutes = 45,
+  workMinutes,
+  breakMinutes,
   onStart,
   onCancel,
 }) => {
+  const modeSummary = describeSession(mode, plannedMinutes, workMinutes, breakMinutes);
   // Lit lights count from 0 to 5
   const [litCount, setLitCount] = useState<number>(0);
   const [isLightsOut, setIsLightsOut] = useState<boolean>(false);
@@ -161,7 +180,7 @@ export const StartGantryModal: React.FC<StartGantryModalProps> = ({
         <div className="flex items-center justify-between relative z-10">
           <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-ink-muted font-semibold">
             <span className="w-2 h-2 rounded-full bg-[var(--accent-color)] animate-pulse" />
-            <span>FIA Formula Stint Launch Gantry</span>
+            <span>Starting session</span>
           </div>
 
           <button
@@ -182,18 +201,12 @@ export const StartGantryModal: React.FC<StartGantryModalProps> = ({
             />
             <span>{subjectName || "General Study"}</span>
             <span className="text-ink-faint">·</span>
-            <span className="font-mono text-ink-muted capitalize">{mode} ({plannedMinutes} min)</span>
+            <span className="font-mono text-ink-muted">{modeSummary}</span>
           </div>
 
-          {taskTitle ? (
-            <h2 className="text-xl sm:text-2xl font-semibold text-ink tracking-tight leading-snug px-4 truncate">
-              {taskTitle}
-            </h2>
-          ) : (
-            <h2 className="text-xl sm:text-2xl font-semibold text-ink tracking-tight">
-              Focus Study Stint
-            </h2>
-          )}
+          <h2 className="text-xl sm:text-2xl font-semibold text-ink tracking-tight leading-snug px-4 truncate">
+            {taskTitle || "Open study session"}
+          </h2>
         </div>
 
         {/* Authentic 5-Tower Starting Gantry Rig */}

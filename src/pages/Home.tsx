@@ -5,6 +5,7 @@ import { localDateKey, todayKey, addDays, startOfDayMs } from "../engine/time";
 import { DayStrip, StripBlock } from "../components/DayStrip";
 import { PageHeader, Section, Button, Empty, Mono, Modal } from "../components/ui";
 import { Play, Plus, History, Trash2, ArrowRight } from "lucide-react";
+import { formatMinutes, formatMinutesShort } from "../services/format";
 
 interface HomeProps {
   data: AppData;
@@ -49,7 +50,7 @@ export const Home: React.FC<HomeProps> = ({ data, onNavigate, onStartStintForTas
     startMs: Date.parse(s.startedAt),
     endMs: Date.parse(s.endedAt),
     color: colorOf(s.subjectId),
-    label: `${nameOf(s.subjectId)} · ${s.studyMinutes} min`,
+    label: `${nameOf(s.subjectId)} · ${formatMinutes(s.studyMinutes)}`,
   }));
   if (activeStint) {
     const started = Date.parse(activeStint.startedAt);
@@ -165,7 +166,7 @@ export const Home: React.FC<HomeProps> = ({ data, onNavigate, onStartStintForTas
                       <p className="text-sm text-ink truncate">{nameOf(s.subjectId)}{s.label ? <span className="text-ink-faint"> · {s.label}</span> : null}</p>
                       <p className="text-xs text-ink-faint">{fmtClock(Date.parse(s.startedAt))} – {fmtClock(Date.parse(s.endedAt))}{s.accomplishment ? ` · ${s.accomplishment}` : ""}</p>
                     </div>
-                    <Mono className="text-sm text-ink">{s.studyMinutes}m</Mono>
+                    <Mono className="text-sm text-ink">{formatMinutesShort(s.studyMinutes)}</Mono>
                     {s.pitStopMinutes > 0 && <Mono className="text-xs text-ink-faint">+{s.pitStopMinutes}m pause</Mono>}
                     {onDeleteStint && (
                       <button onClick={() => setStintToDelete(s)} aria-label="Delete session" className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-ink-faint hover:text-danger transition-opacity p-1">
@@ -211,7 +212,7 @@ export const Home: React.FC<HomeProps> = ({ data, onNavigate, onStartStintForTas
       {stintToDelete && (
         <Modal title="Delete this session?" onClose={() => setStintToDelete(null)}>
           <p className="text-sm text-ink-muted">
-            {stintToDelete.studyMinutes} minutes of {nameOf(stintToDelete.subjectId)} will be removed from your history and from every chart.
+            {formatMinutes(stintToDelete.studyMinutes)} of {nameOf(stintToDelete.subjectId)} will be removed from your history and from every chart.
           </p>
           <div className="flex justify-end gap-2 pt-5">
             <Button variant="ghost" onClick={() => setStintToDelete(null)}>Cancel</Button>
